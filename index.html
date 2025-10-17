@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Spinning Wheel</title>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #f0f0f0;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            text-align: center;
+        }
+        .wheel-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 20px auto;
+        }
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            position: relative;
+            transition: transform 3s cubic-bezier(0.2, 0.8, 0.2, 1);
+            transform: rotate(0deg);
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+        .section {
+            position: absolute;
+            width: 50%;
+            height: 50%;
+            transform-origin: bottom right;
+            clip-path: polygon(0 0, 100% 0, 100% 100%);
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding-top: 30px;
+            box-sizing: border-box;
+            color: white;
+            font-weight: bold;
+        }
+        .label {
+            transform: rotate(60deg);
+        }
+        .btn {
+            padding: 10px 20px;
+            font-size: 16px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        .btn:hover {
+            background-color: #45a049;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Spinning Wheel</h1>
+        <div class="wheel-container">
+            <div class="wheel" id="wheel"></div>
+        </div>
+        <button class="btn" id="spin-btn">Spin Wheel</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const wheel = document.getElementById('wheel');
+            const spinBtn = document.getElementById('spin-btn');
+            const names = ['Niko', 'Jose', 'Simrit', 'Charlie', 'Seamus'];
+            const colors = ['#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', '#9966FF'];
+            const sectionAngle = 360 / names.length;
+            let currentIndex = 0;
+            
+            // Create wheel sections
+            names.forEach((name, index) => {
+                const section = document.createElement('div');
+                section.className = 'section';
+                section.style.backgroundColor = colors[index];
+                section.style.transform = `rotate(${index * sectionAngle}deg)`;
+                
+                const label = document.createElement('div');
+                label.className = 'label';
+                label.textContent = name;
+                section.appendChild(label);
+                
+                wheel.appendChild(section);
+            });
+            
+            // Position wheel sections correctly
+            createWheel();
+            
+            function createWheel() {
+                wheel.innerHTML = '';
+                names.forEach((name, index) => {
+                    const section = document.createElement('div');
+                    section.className = 'section';
+                    section.style.backgroundColor = colors[index];
+                    section.style.transform = `rotate(${index * sectionAngle}deg)`;
+                    
+                    const label = document.createElement('div');
+                    label.className = 'label';
+                    label.textContent = name;
+                    
+                    // Adjust text rotation based on position
+                    const textRotation = (index * sectionAngle + sectionAngle / 2 - 90 + 180) % 360;
+                    label.style.transform = `rotate(${textRotation}deg)`;
+                    
+                    section.appendChild(label);
+                    wheel.appendChild(section);
+                });
+            }
+            
+            spinBtn.addEventListener('click', function() {
+                // Calculate the target angle to land on the next person
+                currentIndex = (currentIndex + 1) % names.length;
+                const targetAngle = 360 * 5 + (360 - (currentIndex * sectionAngle)); // 5 full rotations plus target position
+                
+                wheel.style.transform = `rotate(${targetAngle}deg)`;
+            });
+        });
+    </script>
+</body>
+</html>
